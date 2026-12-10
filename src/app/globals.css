@@ -143,3 +143,82 @@
     @apply font-sans;
   }
 }
+/*
+ * Kana stroke-order player (strokesvg SVGs, see public/strokes/README.txt).
+ * Each child of the "strokes" group is one stroke; the player sets
+ * data-stroke-state on it. A dash longer than any stroke hides it, and
+ * animating the offset to 0 draws it in.
+ */
+.stroke-player {
+  --stroke-time: 0.7s;
+  --stroke-gap: 0.75s;
+}
+.stroke-player svg {
+  width: 100%;
+  height: 100%;
+}
+.stroke-player [data-strokesvg="strokes"] > * {
+  stroke-dasharray: 3333;
+  stroke-dashoffset: 3333;
+}
+.stroke-player [data-strokesvg="strokes"] > [data-stroke-state="done"] {
+  stroke-dashoffset: 0;
+}
+.stroke-player [data-strokesvg="strokes"] > [data-stroke-state="draw"] {
+  animation: stroke-draw var(--stroke-time) linear forwards;
+}
+@keyframes stroke-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stroke-player {
+    --stroke-time: 1ms;
+    --stroke-gap: 0.4s;
+  }
+}
+
+/* Current stroke (and its number) in 朱色: while drawing in playback, or the
+   last stroke reached when stepping. */
+.stroke-player [data-strokesvg="strokes"] > [data-stroke-current] {
+  stroke: var(--vermillion);
+}
+.stroke-player [data-strokesvg="strokes"] > [data-stroke-state="play"] {
+  animation:
+    stroke-draw var(--stroke-time) linear forwards,
+    stroke-current var(--stroke-gap) step-end;
+  animation-delay: calc(var(--stroke-n) * var(--stroke-gap) + 0.3s);
+}
+@keyframes stroke-current {
+  from,
+  to {
+    stroke: var(--vermillion);
+  }
+}
+.stroke-player [data-stroke-label] {
+  fill: var(--muted-foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 84px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  /* Halo so numbers stay readable where they overlap a stroke. */
+  paint-order: stroke;
+  stroke: var(--popover);
+  stroke-width: 24px;
+  stroke-linejoin: round;
+}
+.stroke-player [data-stroke-label][data-stroke-current] {
+  fill: var(--vermillion);
+}
+.stroke-player [data-stroke-label][data-stroke-state="play"] {
+  animation: stroke-label-current var(--stroke-gap) step-end;
+  animation-delay: calc(var(--stroke-n) * var(--stroke-gap) + 0.3s);
+}
+@keyframes stroke-label-current {
+  from,
+  to {
+    fill: var(--vermillion);
+  }
+}

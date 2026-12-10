@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { WritingSheet } from "@/components/chart/writing-sheet"
 import { KanaGrid } from "@/components/kana-grid"
 import { Button } from "@/components/ui/button"
 import {
@@ -39,9 +40,20 @@ export function KanaChart({
   // so katakana-only sets (外来語音) have no pair and are left out.
   const gridScript: Script = paired ? "hiragana" : script
   const fontClass = font === "mincho" ? "font-mincho" : "font-kyokasho"
+  // The sheet keeps showing the last kana while it animates closed.
+  const [writing, setWriting] = React.useState<Kana | null>(null)
+  const [writingOpen, setWritingOpen] = React.useState(false)
 
   const renderKana = (kana: Kana) => (
-    <div className="flex flex-col items-center gap-0.5 rounded-lg border bg-card px-1 py-2">
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={() => {
+        setWriting(kana)
+        setWritingOpen(true)
+      }}
+      className="flex w-full cursor-pointer flex-col items-center gap-0.5 rounded-lg border bg-card px-1 py-2 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       {paired ? (
         <span
           lang="ja"
@@ -60,8 +72,14 @@ export function KanaChart({
         </span>
       )}
       <span className="text-2xs text-muted-foreground">{kana.romaji}</span>
-    </div>
+    </button>
   )
+
+  const visibleSets = (Object.keys(SET_LABELS) as KanaSet[]).filter(
+    (set) => SCRIPT_SETS[gridScript][set].length > 0
+  )
+  // Order the writing sheet steps through: gojūon order, set by set.
+  const sequence = visibleSets.flatMap((set) => SCRIPT_SETS[gridScript][set])
 
   const minColumnWidth = (set: KanaSet) =>
     !paired ? undefined : set === "contracted" ? "5.5rem" : "4.5rem"
@@ -81,6 +99,7 @@ export function KanaChart({
             <p className="text-sm text-muted-foreground">
               橫軸是子音（行），縱軸是母音（段）。
               {paired && "每格左為平假名、右為片假名。"}
+              點任一格可看筆順。
             </p>
           </div>
           <div role="group" aria-label="字體" className="flex items-center gap-1">
@@ -99,9 +118,7 @@ export function KanaChart({
           </div>
         </div>
         <div className="flex flex-col gap-8">
-          {(Object.keys(SET_LABELS) as KanaSet[])
-            .filter((set) => SCRIPT_SETS[gridScript][set].length > 0)
-            .map((set) => (
+          {visibleSets.map((set) => (
             <section key={set} className="flex flex-col gap-1.5">
               <h3 className="text-sm font-medium text-muted-foreground">
                 {SET_LABELS[set]}
@@ -116,6 +133,14 @@ export function KanaChart({
           ))}
         </div>
       </div>
+      <WritingSheet
+        kana={writing}
+        paired={paired}
+        sequence={sequence}
+        onSelect={setWriting}
+        open={writingOpen}
+        onOpenChange={setWritingOpen}
+      />
     </div>
   )
 }
