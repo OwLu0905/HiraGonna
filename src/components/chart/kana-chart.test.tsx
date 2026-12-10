@@ -1,11 +1,16 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, test } from "vitest"
+import { beforeEach, describe, expect, test } from "vitest"
 
 import { KanaChart } from "@/components/chart/kana-chart"
 import { ALL_KANA, KATAKANA_SETS } from "@/lib/hiragana"
+import { CHART_FONT_COOKIE, parseChartFont } from "@/lib/chart-font-cookie"
 
 describe("KanaChart", () => {
+  beforeEach(() => {
+    document.cookie = `${CHART_FONT_COOKIE}=; path=/; max-age=0`
+  })
+
   test("renders every kana (basic, voiced, contracted) with romaji", () => {
     render(<KanaChart />)
     for (const { kana } of ALL_KANA) {
@@ -82,5 +87,27 @@ describe("KanaChart", () => {
       "aria-pressed",
       "false"
     )
+  })
+
+  test("saves the chosen font to a cookie", async () => {
+    const user = userEvent.setup()
+    render(<KanaChart />)
+    await user.click(screen.getByRole("button", { name: "明朝体" }))
+    expect(document.cookie).toContain(`${CHART_FONT_COOKIE}=mincho`)
+  })
+
+  test("renders the saved font from the first render", () => {
+    render(<KanaChart script="katakana" initialFont="mincho" />)
+    expect(screen.getByText("ア")).toHaveClass("font-mincho")
+    expect(screen.getByRole("button", { name: "明朝体" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+  })
+
+  test("parseChartFont falls back to the default for missing or bad values", () => {
+    expect(parseChartFont("mincho")).toBe("mincho")
+    expect(parseChartFont(undefined)).toBe("kyokasho")
+    expect(parseChartFont("comic-sans")).toBe("kyokasho")
   })
 })

@@ -15,13 +15,25 @@ import {
   type Kana,
   type Script,
 } from "@/lib/hiragana"
+import { DEFAULT_CHART_FONT, saveChartFont } from "@/lib/chart-font-cookie"
 import { cn } from "@/lib/utils"
 
 /** "both" pairs each hiragana with its katakana in a single cell. */
 export type ChartScript = Script | "both"
 
-export function KanaChart({ script = "hiragana" }: { script?: ChartScript }) {
-  const [font, setFont] = React.useState<KanaFont>("kyokasho")
+export function KanaChart({
+  script = "hiragana",
+  initialFont = DEFAULT_CHART_FONT,
+}: {
+  script?: ChartScript
+  /** Saved font, read from the cookie by the server page. */
+  initialFont?: KanaFont
+}) {
+  const [font, setFontState] = React.useState<KanaFont>(initialFont)
+  const setFont = (next: KanaFont) => {
+    setFontState(next)
+    saveChartFont(next)
+  }
   const paired = script === "both"
   // Paired mode lays out the hiragana grid and derives each katakana from it,
   // so katakana-only sets (外来語音) have no pair and are left out.
