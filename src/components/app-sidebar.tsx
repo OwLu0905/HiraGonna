@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Pencil, Table2 } from "lucide-react"
+import { Columns2, Pencil, Table2 } from "lucide-react"
 
 import {
   Sidebar,
@@ -29,6 +29,12 @@ const groups = [
     items: [
       { title: "練習", href: "/katakana/practice", icon: Pencil },
       { title: "五十音表", href: "/katakana/chart", icon: Table2 },
+    ],
+  },
+  {
+    label: "對照",
+    items: [
+      { title: "平假名・片假名", href: "/kana/chart", icon: Columns2 },
     ],
   },
 ]

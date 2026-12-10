@@ -13,6 +13,8 @@ interface KanaGridProps {
   set?: KanaSet
   script?: Script
   renderKana: (kana: Kana) => React.ReactNode
+  /** Minimum width of each kana column (CSS length). */
+  minColumnWidth?: string
   className?: string
 }
 
@@ -24,6 +26,7 @@ export function KanaGrid({
   set = "basic",
   script = "hiragana",
   renderKana,
+  minColumnWidth = "3.5rem",
   className,
 }: KanaGridProps) {
   const def = GRID_DEFS[set]
@@ -37,7 +40,7 @@ export function KanaGrid({
         aria-label={`五十音表 ${SET_LABELS[set]}`}
         className="grid min-w-max gap-1.5"
         style={{
-          gridTemplateColumns: `auto repeat(${columnCount}, minmax(3.5rem, 1fr))`,
+          gridTemplateColumns: `auto repeat(${columnCount}, minmax(${minColumnWidth}, 1fr))`,
         }}
       >
         <div role="columnheader" />

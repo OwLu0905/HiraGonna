@@ -11,12 +11,48 @@ import {
   SET_LABELS,
   type KanaFont,
   type KanaSet,
+  toKatakana,
+  type Kana,
   type Script,
 } from "@/lib/hiragana"
 import { cn } from "@/lib/utils"
 
-export function KanaChart({ script = "hiragana" }: { script?: Script }) {
+/** "both" pairs each hiragana with its katakana in a single cell. */
+export type ChartScript = Script | "both"
+
+export function KanaChart({ script = "hiragana" }: { script?: ChartScript }) {
   const [font, setFont] = React.useState<KanaFont>("kyokasho")
+  const paired = script === "both"
+  // Paired mode lays out the hiragana grid and derives each katakana from it,
+  // so katakana-only sets (外来語音) have no pair and are left out.
+  const gridScript: Script = paired ? "hiragana" : script
+  const fontClass = font === "mincho" ? "font-mincho" : "font-kyokasho"
+
+  const renderKana = (kana: Kana) => (
+    <div className="flex flex-col items-center gap-0.5 rounded-lg border bg-card px-1 py-2">
+      {paired ? (
+        <span
+          lang="ja"
+          className={cn(
+            "flex items-baseline gap-1.5 leading-none",
+            kana.set === "contracted" ? "text-xl" : "text-2xl",
+            fontClass
+          )}
+        >
+          <span>{kana.kana}</span>
+          <span>{toKatakana(kana.kana)}</span>
+        </span>
+      ) : (
+        <span lang="ja" className={cn("text-2xl leading-none", fontClass)}>
+          {kana.kana}
+        </span>
+      )}
+      <span className="text-2xs text-muted-foreground">{kana.romaji}</span>
+    </div>
+  )
+
+  const minColumnWidth = (set: KanaSet) =>
+    !paired ? undefined : set === "contracted" ? "5.5rem" : "4.5rem"
 
   return (
     <div className="flex flex-1 justify-center">
@@ -24,10 +60,15 @@ export function KanaChart({ script = "hiragana" }: { script?: Script }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <h1 className="font-mincho text-2xl font-semibold">
-              五十音表（{SCRIPT_LABELS[script]}）
+              五十音表（
+              {paired
+                ? `${SCRIPT_LABELS.hiragana}・${SCRIPT_LABELS.katakana}`
+                : SCRIPT_LABELS[script]}
+              ）
             </h1>
             <p className="text-sm text-muted-foreground">
               橫軸是子音（行），縱軸是母音（段）。
+              {paired && "每格左為平假名、右為片假名。"}
             </p>
           </div>
           <div role="group" aria-label="字體" className="flex items-center gap-1">
@@ -47,7 +88,7 @@ export function KanaChart({ script = "hiragana" }: { script?: Script }) {
         </div>
         <div className="flex flex-col gap-8">
           {(Object.keys(SET_LABELS) as KanaSet[])
-            .filter((set) => SCRIPT_SETS[script][set].length > 0)
+            .filter((set) => SCRIPT_SETS[gridScript][set].length > 0)
             .map((set) => (
             <section key={set} className="flex flex-col gap-1.5">
               <h3 className="text-sm font-medium text-muted-foreground">
@@ -55,20 +96,9 @@ export function KanaChart({ script = "hiragana" }: { script?: Script }) {
               </h3>
               <KanaGrid
                 set={set}
-                script={script}
-                renderKana={(kana) => (
-                  <div className="flex flex-col items-center gap-0.5 rounded-lg border bg-card px-1 py-2">
-                    <span
-                      lang="ja"
-                      className={`text-2xl leading-none ${font === "mincho" ? "font-mincho" : "font-kyokasho"}`}
-                    >
-                      {kana.kana}
-                    </span>
-                    <span className="text-2xs text-muted-foreground">
-                      {kana.romaji}
-                    </span>
-                  </div>
-                )}
+                script={gridScript}
+                minColumnWidth={minColumnWidth(set)}
+                renderKana={renderKana}
               />
             </section>
           ))}

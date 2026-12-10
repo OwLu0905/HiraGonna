@@ -46,6 +46,21 @@ describe("KanaChart", () => {
     expect(screen.queryByText("ヴ")).not.toBeInTheDocument()
   })
 
+  test("paired chart shows each hiragana next to its katakana", () => {
+    render(<KanaChart script="both" />)
+    expect(
+      screen.getByRole("heading", { name: "五十音表（平假名・片假名）" })
+    ).toBeInTheDocument()
+    for (const { kana } of [...ALL_KANA, ...KATAKANA_SETS.basic]) {
+      expect(screen.getAllByText(kana).length).toBeGreaterThan(0)
+    }
+    const shi = screen.getByText("し").parentElement!
+    expect(shi).toHaveTextContent("しシ")
+    expect(screen.getByText("キャ").parentElement).toHaveTextContent("きゃキャ")
+    // No hiragana pair exists for 外来語音, so it stays katakana-only.
+    expect(screen.queryByText("外来語音")).not.toBeInTheDocument()
+  })
+
   test("toggles between Kyōkasho and Mincho fonts and marks the current one", async () => {
     const user = userEvent.setup()
     render(<KanaChart />)
