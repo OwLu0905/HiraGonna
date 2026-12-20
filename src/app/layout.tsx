@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Klee_One, Noto_Serif_JP } from "next/font/google";
+import { Geist, Geist_Mono, Klee_One } from "next/font/google";
 import "./globals.css";
 
 import { AppSidebar } from "@/components/app-sidebar";
@@ -17,12 +17,6 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-const notoSerifJP = Noto_Serif_JP({
-  variable: "--font-mincho",
-  weight: ["400", "600"],
-  preload: false,
 });
 
 const kleeOne = Klee_One({
@@ -44,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="zh-Hant"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSerifJP.variable} ${kleeOne.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${kleeOne.variable} h-full antialiased`}
     >
       {/* The document itself never scrolls (pages scroll in the content div
           below) — combined with input screens that keep the input in the top

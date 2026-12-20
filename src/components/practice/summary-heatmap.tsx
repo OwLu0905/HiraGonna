@@ -55,7 +55,7 @@ export function SummaryHeatmap() {
     <div className="flex flex-1 justify-center">
       <div className="flex w-full max-w-4xl flex-col gap-6">
         <header className="flex flex-col gap-1.5">
-          <h1 className="font-mincho text-2xl font-semibold">成績總表</h1>
+          <h1 className="font-gothic text-2xl font-semibold">成績總表</h1>
           <p className="text-sm text-muted-foreground">
             顏色代表每個字的作答時間（顯示題目到送出）。
           </p>

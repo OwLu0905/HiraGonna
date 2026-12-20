@@ -7,7 +7,7 @@ import type { AnswerRecord } from "@/lib/practice-store"
 const a = HIRAGANA.find((k) => k.kana === "あ")!
 
 function answer(overrides: Partial<AnswerRecord> = {}): AnswerRecord {
-  return { kana: a, input: "a", correct: true, timeMs: 1000, font: "mincho", ...overrides }
+  return { kana: a, input: "a", correct: true, timeMs: 1000, font: "gothic", ...overrides }
 }
 
 beforeEach(() => {

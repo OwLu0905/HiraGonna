@@ -66,7 +66,7 @@ describe("KanaChart", () => {
     expect(screen.queryByText("外来語音")).not.toBeInTheDocument()
   })
 
-  test("toggles between Kyōkasho and Mincho fonts and marks the current one", async () => {
+  test("toggles between Kyōkasho and Gothic fonts and marks the current one", async () => {
     const user = userEvent.setup()
     render(<KanaChart />)
 
@@ -76,10 +76,10 @@ describe("KanaChart", () => {
     )
     expect(screen.getByText("あ")).toHaveClass("font-kyokasho")
 
-    await user.click(screen.getByRole("button", { name: "明朝体" }))
+    await user.click(screen.getByRole("button", { name: "ゴシック体" }))
 
-    expect(screen.getByText("あ")).toHaveClass("font-mincho")
-    expect(screen.getByRole("button", { name: "明朝体" })).toHaveAttribute(
+    expect(screen.getByText("あ")).toHaveClass("font-gothic")
+    expect(screen.getByRole("button", { name: "ゴシック体" })).toHaveAttribute(
       "aria-pressed",
       "true"
     )
@@ -92,21 +92,21 @@ describe("KanaChart", () => {
   test("saves the chosen font to a cookie", async () => {
     const user = userEvent.setup()
     render(<KanaChart />)
-    await user.click(screen.getByRole("button", { name: "明朝体" }))
-    expect(document.cookie).toContain(`${CHART_FONT_COOKIE}=mincho`)
+    await user.click(screen.getByRole("button", { name: "ゴシック体" }))
+    expect(document.cookie).toContain(`${CHART_FONT_COOKIE}=gothic`)
   })
 
   test("renders the saved font from the first render", () => {
-    render(<KanaChart script="katakana" initialFont="mincho" />)
-    expect(screen.getByText("ア")).toHaveClass("font-mincho")
-    expect(screen.getByRole("button", { name: "明朝体" })).toHaveAttribute(
+    render(<KanaChart script="katakana" initialFont="gothic" />)
+    expect(screen.getByText("ア")).toHaveClass("font-gothic")
+    expect(screen.getByRole("button", { name: "ゴシック体" })).toHaveAttribute(
       "aria-pressed",
       "true"
     )
   })
 
   test("parseChartFont falls back to the default for missing or bad values", () => {
-    expect(parseChartFont("mincho")).toBe("mincho")
+    expect(parseChartFont("gothic")).toBe("gothic")
     expect(parseChartFont(undefined)).toBe("kyokasho")
     expect(parseChartFont("comic-sans")).toBe("kyokasho")
   })

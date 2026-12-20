@@ -320,7 +320,7 @@ describe("helpers", () => {
   })
 
   test("randomFont maps the random source to both fonts", () => {
-    expect(randomFont(() => 0.1)).toBe("mincho")
+    expect(randomFont(() => 0.1)).toBe("gothic")
     expect(randomFont(() => 0.9)).toBe("kyokasho")
   })
 })

@@ -83,7 +83,7 @@ function StartScreen({ script }: { script: Script }) {
     <div className="flex flex-1 justify-center pt-6 md:pt-14">
       <div className="flex w-full max-w-md flex-col items-center gap-8 text-center">
         <div className="flex flex-col items-center gap-3">
-          <h1 className="font-mincho text-3xl font-semibold">
+          <h1 className="font-gothic text-3xl font-semibold">
             {SCRIPT_LABELS[script]}練習
           </h1>
           <p className="max-w-sm text-sm text-balance text-muted-foreground">
@@ -91,7 +91,7 @@ function StartScreen({ script }: { script: Script }) {
             完成後會依作答時間顯示成績總表。
           </p>
         </div>
-        <p className="font-mincho text-6xl tracking-widest text-muted-foreground/70">
+        <p className="font-gothic text-6xl tracking-widest text-muted-foreground/70">
           {SCRIPT_SAMPLES[script]}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
@@ -245,7 +245,7 @@ function QuestionScreen() {
           <p
             lang="ja"
             data-testid="question-kana"
-            className={`text-6xl leading-none md:text-kana ${font === "mincho" ? "font-mincho" : "font-kyokasho"}`}
+            className={`text-6xl leading-none md:text-kana ${font === "gothic" ? "font-gothic" : "font-kyokasho"}`}
           >
             {kana.kana}
           </p>

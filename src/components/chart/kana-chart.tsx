@@ -39,7 +39,7 @@ export function KanaChart({
   // Paired mode lays out the hiragana grid and derives each katakana from it,
   // so katakana-only sets (外来語音) have no pair and are left out.
   const gridScript: Script = paired ? "hiragana" : script
-  const fontClass = font === "mincho" ? "font-mincho" : "font-kyokasho"
+  const fontClass = font === "gothic" ? "font-gothic" : "font-kyokasho"
   // The sheet keeps showing the last kana while it animates closed.
   const [writing, setWriting] = React.useState<Kana | null>(null)
   const [writingOpen, setWritingOpen] = React.useState(false)
@@ -89,7 +89,7 @@ export function KanaChart({
       <div className="flex w-full max-w-4xl flex-col gap-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1.5">
-            <h1 className="font-mincho text-2xl font-semibold">
+            <h1 className="font-gothic text-2xl font-semibold">
               五十音表（
               {paired
                 ? `${SCRIPT_LABELS.hiragana}・${SCRIPT_LABELS.katakana}`

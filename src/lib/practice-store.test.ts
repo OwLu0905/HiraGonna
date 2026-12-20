@@ -63,7 +63,7 @@ describe("weakKanaFrom", () => {
     kana: (typeof HIRAGANA)[number],
     correct: boolean,
     timeMs: number
-  ): AnswerRecord => ({ kana, input: "x", correct, timeMs, font: "mincho" })
+  ): AnswerRecord => ({ kana, input: "x", correct, timeMs, font: "gothic" })
 
   test("collects wrong answers and slow (red bucket) answers", () => {
     const answers = [

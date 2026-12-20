@@ -383,13 +383,13 @@ export function formatSeconds(timeMs: number): string {
   return `${(timeMs / 1000).toFixed(1)}s`
 }
 
-export type KanaFont = "mincho" | "kyokasho"
+export type KanaFont = "gothic" | "kyokasho"
 
 export const FONT_LABELS: Record<KanaFont, string> = {
-  mincho: "明朝体",
+  gothic: "ゴシック体",
   kyokasho: "教科書体",
 }
 
 export function randomFont(random: () => number = Math.random): KanaFont {
-  return random() < 0.5 ? "mincho" : "kyokasho"
+  return random() < 0.5 ? "gothic" : "kyokasho"
 }

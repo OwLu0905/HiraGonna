@@ -53,7 +53,7 @@ export function WritingSheet({
         {kana && (
           <>
             <SheetHeader className="pt-6">
-              <SheetTitle className="font-mincho text-xl">
+              <SheetTitle className="font-gothic text-xl">
                 <span lang="ja">{glyphs(kana)}</span>{" "}
                 的寫法
               </SheetTitle>
