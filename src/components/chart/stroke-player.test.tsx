@@ -6,8 +6,9 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { KanaChart } from "@/components/chart/kana-chart"
-import { StrokePlayer, strokeSvgUrl } from "@/components/chart/stroke-player"
+import { StrokePlayer } from "@/components/chart/stroke-player"
 import { SCRIPT_SETS } from "@/lib/hiragana"
+import { strokeSvgUrl } from "@/lib/stroke-svg"
 
 // Serve the real files from public/ so tests cover the shipped SVGs.
 function serveStrokeSvgs() {

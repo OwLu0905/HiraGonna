@@ -1,3 +1,5 @@
+import * as React from "react"
+
 import {
   findKana,
   GRID_DEFS,
@@ -15,6 +17,14 @@ interface KanaGridProps {
   renderKana: (kana: Kana) => React.ReactNode
   /** Minimum width of each kana column (CSS length). */
   minColumnWidth?: string
+  /** Header of the ん column; defaults to the kana itself. */
+  nHeader?: string
+  /**
+   * Below md, swap the axes (母音 across, 子音 down) so the table fits a phone
+   * without scrolling sideways. CSS only, so cells keep their state when the
+   * screen rotates.
+   */
+  transposeOnMobile?: boolean
   className?: string
 }
 
@@ -27,28 +37,43 @@ export function KanaGrid({
   script = "hiragana",
   renderKana,
   minColumnWidth = "3.5rem",
+  nHeader,
+  transposeOnMobile = false,
   className,
 }: KanaGridProps) {
   const def = GRID_DEFS[set]
   const kanaN = SCRIPT_SETS[script].basic.find((k) => k.column === "n-syllabic")!
   const columnCount = def.columns.length + (def.includeN ? 1 : 0)
 
+  const columnHeaderClass = cn(
+    "pb-1 text-center font-mono text-xs text-muted-foreground",
+    transposeOnMobile && "max-md:self-center max-md:pr-2 max-md:pb-0"
+  )
+
   return (
     <div className={cn("overflow-x-auto", className)}>
       <div
         role="table"
         aria-label={`五十音表 ${SET_LABELS[set]}`}
-        className="grid min-w-max gap-1.5"
-        style={{
-          gridTemplateColumns: `auto repeat(${columnCount}, minmax(${minColumnWidth}, 1fr))`,
-        }}
+        className={cn(
+          "grid min-w-max grid-cols-(--kana-cols) gap-1.5",
+          transposeOnMobile &&
+            "max-md:min-w-0 max-md:grid-flow-col max-md:grid-cols-(--kana-cols-t) max-md:grid-rows-(--kana-rows-t)"
+        )}
+        style={
+          {
+            "--kana-cols": `auto repeat(${columnCount}, minmax(${minColumnWidth}, 1fr))`,
+            "--kana-cols-t": `auto repeat(${def.vowels.length}, minmax(0, 1fr))`,
+            "--kana-rows-t": `repeat(${columnCount + 1}, auto)`,
+          } as React.CSSProperties
+        }
       >
         <div role="columnheader" />
         {def.headers.map((header, i) => (
           <div
             role="columnheader"
             key={def.columns[i]}
-            className="pb-1 text-center font-mono text-xs text-muted-foreground"
+            className={columnHeaderClass}
           >
             {header}
           </div>
@@ -56,16 +81,19 @@ export function KanaGrid({
         {def.includeN && (
           <div
             role="columnheader"
-            className="pb-1 text-center font-mono text-xs text-muted-foreground"
+            className={columnHeaderClass}
           >
-            {kanaN.kana}
+            {nHeader ?? kanaN.kana}
           </div>
         )}
         {def.vowels.map((vowel, rowIndex) => (
           <div role="row" key={vowel} className="contents">
             <div
               role="rowheader"
-              className="flex items-center pr-2 font-mono text-xs text-muted-foreground"
+              className={cn(
+                "flex items-center pr-2 font-mono text-xs text-muted-foreground",
+                transposeOnMobile && "max-md:justify-center max-md:pr-0 max-md:pb-1"
+              )}
             >
               {vowel}
             </div>

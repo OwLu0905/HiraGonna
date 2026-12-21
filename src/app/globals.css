@@ -225,3 +225,28 @@
     fill: var(--vermillion);
   }
 }
+
+/* Handwriting pad trace guide: the strokesvg outline only, very faint. */
+.writing-guide {
+  /* Opaque, so overlapping strokes don't darken where they cross. */
+  --shadow: color-mix(in oklch, var(--foreground) 10%, var(--card));
+}
+.writing-guide svg {
+  width: 100%;
+  height: 100%;
+}
+.writing-guide [data-strokesvg="strokes"] {
+  display: none;
+}
+.writing-guide [data-stroke-label] {
+  fill: var(--muted-foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 72px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 20px;
+  stroke-linejoin: round;
+}

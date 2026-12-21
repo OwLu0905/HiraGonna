@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { WritingSheet } from "@/components/chart/writing-sheet"
+import { KanaCell, pairedColumnWidth } from "@/components/kana-cell"
 import { KanaGrid } from "@/components/kana-grid"
 import { Button } from "@/components/ui/button"
 import {
@@ -12,7 +13,6 @@ import {
   SET_LABELS,
   type KanaFont,
   type KanaSet,
-  toKatakana,
   type Kana,
   type Script,
 } from "@/lib/hiragana"
@@ -45,34 +45,16 @@ export function KanaChart({
   const [writingOpen, setWritingOpen] = React.useState(false)
 
   const renderKana = (kana: Kana) => (
-    <button
-      type="button"
+    <KanaCell
+      kana={kana}
+      paired={paired}
+      fontClass={fontClass}
       aria-haspopup="dialog"
       onClick={() => {
         setWriting(kana)
         setWritingOpen(true)
       }}
-      className="flex w-full cursor-pointer flex-col items-center gap-0.5 rounded-lg border bg-card px-1 py-2 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      {paired ? (
-        <span
-          lang="ja"
-          className={cn(
-            "flex items-baseline gap-1.5 leading-none",
-            kana.set === "contracted" ? "text-xl" : "text-2xl",
-            fontClass
-          )}
-        >
-          <span>{kana.kana}</span>
-          <span>{toKatakana(kana.kana)}</span>
-        </span>
-      ) : (
-        <span lang="ja" className={cn("text-2xl leading-none", fontClass)}>
-          {kana.kana}
-        </span>
-      )}
-      <span className="text-2xs text-muted-foreground">{kana.romaji}</span>
-    </button>
+    />
   )
 
   const visibleSets = (Object.keys(SET_LABELS) as KanaSet[]).filter(
@@ -80,9 +62,6 @@ export function KanaChart({
   )
   // Order the writing sheet steps through: gojūon order, set by set.
   const sequence = visibleSets.flatMap((set) => SCRIPT_SETS[gridScript][set])
-
-  const minColumnWidth = (set: KanaSet) =>
-    !paired ? undefined : set === "contracted" ? "5.5rem" : "4.5rem"
 
   return (
     <div className="flex flex-1 justify-center">
@@ -126,7 +105,7 @@ export function KanaChart({
               <KanaGrid
                 set={set}
                 script={gridScript}
-                minColumnWidth={minColumnWidth(set)}
+                minColumnWidth={paired ? pairedColumnWidth(set) : undefined}
                 renderKana={renderKana}
               />
             </section>

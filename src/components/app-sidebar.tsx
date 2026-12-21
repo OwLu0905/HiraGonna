@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Columns2, Pencil, Table2 } from "lucide-react"
+import { Columns2, Grid3x3, PenLine, Pencil, Table2 } from "lucide-react"
 
 import {
   Sidebar,
@@ -35,6 +35,8 @@ const groups = [
     label: "對照",
     items: [
       { title: "平假名・片假名", href: "/kana/chart", icon: Columns2 },
+      { title: "書寫練習（測試）", href: "/kana/write", icon: PenLine },
+      { title: "空白五十音表", href: "/kana/blank", icon: Grid3x3 },
     ],
   },
 ]
