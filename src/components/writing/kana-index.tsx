@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 
 import { KanaPicker } from "@/components/writing/kana-picker"
@@ -10,13 +10,14 @@ import {
   parsePracticeQuery,
   practiceHref,
   WRITE_PATH,
+  type PracticeQuery,
 } from "@/components/writing/practice-query"
 import { Button } from "@/components/ui/button"
 
 /** /kana/write/all: every pair; picking one opens it in the writing pads. */
-export function KanaIndex() {
+export function KanaIndex({ query }: { query: PracticeQuery }) {
   const router = useRouter()
-  const { kana, mode } = parsePracticeQuery(useSearchParams())
+  const { kana, mode } = parsePracticeQuery(query)
 
   return (
     <div className="flex flex-1 justify-center">

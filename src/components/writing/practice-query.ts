@@ -20,10 +20,11 @@ export const ALL_KANA_PATH = "/kana/write/all"
  *   kana=ほ      the pair being practised (hiragana; default あ)
  *   mode=recall  默寫 (no trace guide) instead of 描字
  */
-export function parsePracticeQuery(params: URLSearchParams | null) {
-  const kana =
-    PAIRED_KANA.find((k) => k.kana === params?.get("kana")) ?? PAIRED_KANA[0]
-  const mode: Mode = params?.get("mode") === "recall" ? "recall" : "trace"
+export type PracticeQuery = Record<string, string | string[] | undefined>
+
+export function parsePracticeQuery(query: PracticeQuery) {
+  const kana = PAIRED_KANA.find((k) => k.kana === query.kana) ?? PAIRED_KANA[0]
+  const mode: Mode = query.mode === "recall" ? "recall" : "trace"
   return { kana, mode }
 }
 

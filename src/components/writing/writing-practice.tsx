@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
 import { ChevronLeft, ChevronRight, LayoutGrid, RotateCcw } from "lucide-react"
 
 import {
@@ -13,6 +12,7 @@ import {
   practiceHref,
   WRITE_PATH,
   type Mode,
+  type PracticeQuery,
 } from "@/components/writing/practice-query"
 import { WritingPad } from "@/components/writing/writing-pad"
 import { Button } from "@/components/ui/button"
@@ -21,24 +21,21 @@ import {
   SCRIPT_LABELS,
   SET_LABELS,
   toKatakana,
+  type Kana,
 } from "@/lib/hiragana"
 import { cn } from "@/lib/utils"
 
 /**
- * Same page, new query: replaceState skips the server round trip and doesn't
- * pile up history entries (Next.js syncs useSearchParams with it).
- */
-function replaceQuery(href: string) {
-  window.history.replaceState(null, "", href)
-}
-
-/**
  * /kana/write: each kana's hiragana and katakana side by side on canvases
- * you write on with a pencil, finger or mouse. The kana and mode come from
- * the query (see practice-query.ts).
+ * you write on with a pencil, finger or mouse. The kana and mode start from
+ * the query the page was opened with (see practice-query.ts), read on the
+ * server so the page is in the HTML rather than waiting on a client-side
+ * Suspense boundary.
  */
-export function WritingPractice() {
-  const { kana, mode } = parsePracticeQuery(useSearchParams())
+export function WritingPractice({ query }: { query: PracticeQuery }) {
+  const [{ kana, mode }, setPractice] = React.useState(() =>
+    parsePracticeQuery(query),
+  )
   // Bumped by 重寫 to remount (clear) both pads — an action, not page state.
   const [round, setRound] = React.useState(0)
 
@@ -47,14 +44,22 @@ export function WritingPractice() {
   const hira = kana.kana
   const kata = toKatakana(hira)
 
-  const go = (next: number) =>
-    replaceQuery(
-      practiceHref(
-        WRITE_PATH,
-        sequence[(next + sequence.length) % sequence.length],
-        mode,
-      ),
+  /**
+   * Switch kana or mode in place, mirroring it into the URL with replaceState:
+   * no server round trip, no pile of history entries, and a refresh or
+   * bookmark still restores it.
+   */
+  const show = (nextKana: Kana, nextMode: Mode) => {
+    setPractice({ kana: nextKana, mode: nextMode })
+    window.history.replaceState(
+      null,
+      "",
+      practiceHref(WRITE_PATH, nextKana, nextMode),
     )
+  }
+
+  const go = (next: number) =>
+    show(sequence[(next + sequence.length) % sequence.length], mode)
 
   return (
     <div className="flex flex-1 justify-center">
@@ -88,11 +93,7 @@ export function WritingPractice() {
                   variant={kana.set === set ? "secondary" : "ghost"}
                   className={cn(kana.set !== set && "text-muted-foreground")}
                   aria-pressed={kana.set === set}
-                  onClick={() =>
-                    replaceQuery(
-                      practiceHref(WRITE_PATH, KANA_SETS[set][0], mode),
-                    )
-                  }
+                  onClick={() => show(KANA_SETS[set][0], mode)}
                 >
                   {SET_LABELS[set]}
                 </Button>
@@ -110,9 +111,7 @@ export function WritingPractice() {
                   variant={mode === key ? "secondary" : "ghost"}
                   className={cn(mode !== key && "text-muted-foreground")}
                   aria-pressed={mode === key}
-                  onClick={() =>
-                    replaceQuery(practiceHref(WRITE_PATH, kana, key))
-                  }
+                  onClick={() => show(kana, key)}
                 >
                   {MODE_LABELS[key]}
                 </Button>

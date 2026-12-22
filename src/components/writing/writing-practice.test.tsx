@@ -6,27 +6,17 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { BlankChart } from "@/components/writing/blank-chart"
-import { KanaIndex } from "@/components/writing/kana-index"
-import { WritingPractice } from "@/components/writing/writing-practice"
+import { KanaIndex as KanaIndexView } from "@/components/writing/kana-index"
+import { WritingPractice as WritingPracticeView } from "@/components/writing/writing-practice"
 
-// Stand-in for the Next.js router: useSearchParams follows window.location,
-// re-rendering on history changes the way Next.js syncs it with
-// pushState / replaceState.
 const router = vi.hoisted(() => ({ push: vi.fn() }))
-vi.mock("next/navigation", async () => {
-  const { useSyncExternalStore } = await import("react")
-  const subscribe = (onChange: () => void) => {
-    window.addEventListener("test:history", onChange)
-    return () => window.removeEventListener("test:history", onChange)
-  }
-  return {
-    useSearchParams: () =>
-      new URLSearchParams(
-        useSyncExternalStore(subscribe, () => window.location.search),
-      ),
-    useRouter: () => router,
-  }
-})
+vi.mock("next/navigation", () => ({ useRouter: () => router }))
+
+/** The query the page would hand over: window.location's, as set by setUrl. */
+const pageQuery = () =>
+  Object.fromEntries(new URLSearchParams(window.location.search))
+const WritingPractice = () => <WritingPracticeView query={pageQuery()} />
+const KanaIndex = () => <KanaIndexView query={pageQuery()} />
 vi.mock("next/link", () => ({
   default: ({ href, ...props }: { href: string }) => (
     <a href={href} {...props} />
@@ -40,13 +30,6 @@ function setUrl(url: string) {
 }
 
 beforeEach(() => {
-  for (const method of ["pushState", "replaceState"] as const) {
-    const original = window.history[method].bind(window.history)
-    vi.spyOn(window.history, method).mockImplementation((...args) => {
-      original(...args)
-      window.dispatchEvent(new Event("test:history"))
-    })
-  }
   setUrl("/kana/write")
   router.push.mockReset()
   vi.stubGlobal(
