@@ -25,6 +25,12 @@ interface KanaGridProps {
    * screen rotates.
    */
   transposeOnMobile?: boolean
+  /**
+   * Swap the axes on every screen: each row is one 行 (あいうえお, かきくけこ,
+   * …), the way kana are usually listed. Columns keep minColumnWidth and
+   * scroll sideways if they don't fit.
+   */
+  transpose?: boolean
   className?: string
 }
 
@@ -39,6 +45,7 @@ export function KanaGrid({
   minColumnWidth = "3.5rem",
   nHeader,
   transposeOnMobile = false,
+  transpose = false,
   className,
 }: KanaGridProps) {
   const def = GRID_DEFS[set]
@@ -47,7 +54,8 @@ export function KanaGrid({
 
   const columnHeaderClass = cn(
     "pb-1 text-center font-mono text-xs text-muted-foreground",
-    transposeOnMobile && "max-md:self-center max-md:pr-2 max-md:pb-0"
+    transposeOnMobile && "max-md:self-center max-md:pr-2 max-md:pb-0",
+    transpose && "self-center pr-2 pb-0"
   )
 
   return (
@@ -58,12 +66,14 @@ export function KanaGrid({
         className={cn(
           "grid min-w-max grid-cols-(--kana-cols) gap-1.5",
           transposeOnMobile &&
-            "max-md:min-w-0 max-md:grid-flow-col max-md:grid-cols-(--kana-cols-t) max-md:grid-rows-(--kana-rows-t)"
+            "max-md:min-w-0 max-md:grid-flow-col max-md:grid-cols-(--kana-cols-t) max-md:grid-rows-(--kana-rows-t)",
+          transpose &&
+            "min-w-0 grid-flow-col grid-cols-(--kana-cols-t) grid-rows-(--kana-rows-t)"
         )}
         style={
           {
             "--kana-cols": `auto repeat(${columnCount}, minmax(${minColumnWidth}, 1fr))`,
-            "--kana-cols-t": `auto repeat(${def.vowels.length}, minmax(0, 1fr))`,
+            "--kana-cols-t": `auto repeat(${def.vowels.length}, minmax(${transpose ? minColumnWidth : "0"}, 1fr))`,
             "--kana-rows-t": `repeat(${columnCount + 1}, auto)`,
           } as React.CSSProperties
         }
@@ -92,7 +102,8 @@ export function KanaGrid({
               role="rowheader"
               className={cn(
                 "flex items-center pr-2 font-mono text-xs text-muted-foreground",
-                transposeOnMobile && "max-md:justify-center max-md:pr-0 max-md:pb-1"
+                transposeOnMobile && "max-md:justify-center max-md:pr-0 max-md:pb-1",
+                transpose && "justify-center pr-0 pb-1"
               )}
             >
               {vowel}

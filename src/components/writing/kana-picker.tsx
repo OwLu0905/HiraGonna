@@ -3,7 +3,7 @@ import { KanaGrid } from "@/components/kana-grid"
 import { SET_LABELS, toKatakana, type Kana, type KanaSet } from "@/lib/hiragana"
 
 /**
- * Every hiragana–katakana pair in gojūon layout; picking one opens it in
+ * Every hiragana–katakana pair, one 行 per row (あいうえお, かきくけこ, …); picking one opens it in
  * the writing pads.
  */
 export function KanaPicker({
@@ -39,6 +39,9 @@ export function KanaPicker({
             set={set}
             script="hiragana"
             minColumnWidth={pairedColumnWidth(set)}
+            // One 行 per row (あいうえお), capped so cells don't stretch.
+            transpose
+            className={set === "contracted" ? "max-w-md" : "max-w-xl"}
             renderKana={renderKana}
           />
         </section>

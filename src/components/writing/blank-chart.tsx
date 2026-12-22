@@ -58,13 +58,18 @@ export function BlankChart() {
                 <KanaGrid
                   set={set}
                   script={script}
-                  minColumnWidth="4rem"
+                  // Fit a phone without scrolling sideways: a finger on a
+                  // cell writes. The right margin there is a strip to scroll
+                  // the page by.
+                  minColumnWidth="0px"
                   nHeader="n"
-                  // Five columns would stretch into huge cells; match 清音's.
-                  // On phones, the right margin is a strip to scroll by: a
-                  // finger on a cell writes.
-                  className={cn("max-md:pr-6", set === "voiced" && "max-w-xl")}
-                  transposeOnMobile
+                  // One 行 per row (あいうえお). Capped so cells stay the
+                  // same size in every set instead of stretching to the page.
+                  transpose
+                  className={cn(
+                    "max-md:pr-6",
+                    set === "contracted" ? "max-w-72" : "max-w-md",
+                  )}
                   renderKana={(kana) => (
                     <div
                       key={round}
